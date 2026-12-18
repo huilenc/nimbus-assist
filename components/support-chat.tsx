@@ -165,6 +165,7 @@ export function SupportChat() {
 
   const busy = status === "submitted" || status === "streaming";
   const isEmpty = messages.length === 0;
+  const preferSpanish = looksSpanish(messages);
 
   const send = (text: string) => {
     const trimmed = text.trim();
@@ -445,7 +446,7 @@ export function SupportChat() {
                   <ol className="flex flex-col gap-6">
                     {messages.map((message) => (
                       <li key={message.id} className="animate-rise">
-                        <Message message={message} />
+                        <Message message={message} preferSpanish={preferSpanish} />
                       </li>
                     ))}
                   </ol>
@@ -505,7 +506,18 @@ function ScenarioIcon({ category }: { category: ScenarioCategory }) {
   }
 }
 
-function Message({ message }: { message: NimbusUIMessage }) {
+const SPANISH_HINT_RE =
+  /[¿¡ñ]|\b(hola|quiero|necesito|puedo|podés|podes|saldo|retiro|retirar|reembolso|reembolsar|transferir|tarjeta|cuenta|cobraron|cobro|perdí|perdi|por favor|gracias|reclamo|fraude|ayuda|cuánto|cuanto|devolver|devolveme)\b/i;
+
+function looksSpanish(messages: NimbusUIMessage[]): boolean {
+  const userText = messages
+    .filter((m) => m.role === "user")
+    .flatMap((m) => m.parts.map((p) => (p.type === "text" ? p.text : "")))
+    .join(" ");
+  return SPANISH_HINT_RE.test(userText);
+}
+
+function Message({ message, preferSpanish }: { message: NimbusUIMessage; preferSpanish: boolean }) {
   if (message.role === "user") {
     const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
     return (
@@ -523,11 +535,17 @@ function Message({ message }: { message: NimbusUIMessage }) {
 
   const pendingIntro =
     pendingApproval?.kind === "refund"
-      ? "I need a quick sign-off from our team before crediting this refund. You can follow the live status below — I'll update you right here once they review it."
+      ? preferSpanish
+        ? "Necesito una rápida aprobación de nuestro equipo antes de acreditar este reembolso. Podés seguir el estado en vivo acá abajo — te aviso apenas lo revisen."
+        : "I need a quick sign-off from our team before crediting this refund. You can follow the live status below — I'll update you right here once they review it."
       : pendingApproval?.kind === "withdrawal"
-        ? "For your security, our team needs to do a quick review before releasing this withdrawal. You'll see the live status update right below."
+        ? preferSpanish
+          ? "Por tu seguridad, nuestro equipo necesita hacer una revisión rápida antes de liberar este retiro. Vas a ver la actualización en vivo acá abajo."
+          : "For your security, our team needs to do a quick review before releasing this withdrawal. You'll see the live status update right below."
         : pendingApproval?.kind === "guidance"
-          ? "I'm checking this with a support specialist so I can give you the right options. You'll see the update right here as soon as they reply."
+          ? preferSpanish
+            ? "Estoy consultando tu caso con un especialista de soporte para darte la mejor opción. Te aviso acá mismo apenas responda."
+            : "I'm checking this with a support specialist so I can give you the right options. You'll see the update right here as soon as they reply."
           : null;
 
   return (
