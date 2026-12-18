@@ -1,0 +1,68 @@
+// Types for every policies/*.cedar file. Policies are validated against this
+// schema when they load: a typo in an attribute name breaks the agent at
+// startup instead of silently never matching.
+namespace Nimbus {
+  entity Customer;
+
+  entity Transaction = {
+    owner: Customer,
+    merchant: String,
+    amount_cents: Long,
+    kind: String, // "card" | "withdrawal" | "refund"
+  };
+
+  entity LinkedAccount = {
+    owner: Customer,
+    label: String,
+    added_days_ago: Long,
+  };
+
+  type RefundRequest = {
+    amount_cents: Long,
+    reason: String,
+    already_refunded: Bool,
+    duplicate_verified: Bool,
+    // The matching charge of a duplicate pair was already refunded.
+    duplicate_pair_refunded: Bool,
+    refunds_last_30_days: Long,
+    // Amount (in cents) pre-authorized by a human specialist in Slack for a goodwill credit (0 if none).
+    preauthorized_goodwill_cents: Long,
+  };
+
+  type WithdrawalRequest = {
+    amount_cents: Long,
+    balance_cents: Long,
+    withdrawn_today_cents: Long,
+    daily_limit_cents: Long,
+    // A withdrawal to the same linked account for the same amount was already processed today.
+    identical_withdrawn_today: Bool,
+  };
+
+  // Can this refund happen at all (with a human approver if needed)?
+  action "refund" appliesTo {
+    principal: Customer,
+    resource: Transaction,
+    context: RefundRequest,
+  };
+
+  // Can the agent pay it on its own, without a human?
+  action "refund_without_review" appliesTo {
+    principal: Customer,
+    resource: Transaction,
+    context: RefundRequest,
+  };
+
+  // Can this withdrawal happen at all?
+  action "withdraw" appliesTo {
+    principal: Customer,
+    resource: LinkedAccount,
+    context: WithdrawalRequest,
+  };
+
+  // Can the agent process it on its own, without a human?
+  action "withdraw_without_review" appliesTo {
+    principal: Customer,
+    resource: LinkedAccount,
+    context: WithdrawalRequest,
+  };
+}
