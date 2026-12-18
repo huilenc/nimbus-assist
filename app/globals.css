@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+/* Layered floating depth (3 distinct luminance planes, all rounded, zero lilac):
+   Layer 0 (--canvas):  #e9edf2 outer architectural backdrop
+   Layer 1 (--stage):   #f7f8fa main full-height rounded-[32px] workspace sheet
+   Layer 2 (--surface): #ffffff floating pill navbar, composer, and popovers */
+:root {
+  color-scheme: light;
+  --canvas: #e9edf2;
+  --stage: #f7f8fa;
+  --surface: #ffffff;
+  --subtle: #eef1f5;
+  --ink: #111317;
+  --muted: #666e7b;
+  --line: #e3e7ee;
+  --accent: #111317;
+  --accent-ink: #ffffff;
+  --signal: #0d7a5f;
+  --signal-soft: #e3f7f1;
+  --ok: #0d7a55;
+  --ok-soft: #dcfce7;
+  --warn: #9a5b04;
+  --warn-soft: #ffedd5;
+  --danger: #b42336;
+  --danger-soft: #ffe4e6;
+
+  --pastel-mint: #dcfce7;
+  --pastel-mint-ink: #0f3d2b;
+  --pastel-sky: #dff2fe;
+  --pastel-sky-ink: #0d3554;
+  --pastel-peach: #ffedd5;
+  --pastel-peach-ink: #4e2410;
+  --pastel-stone: #eaedf2;
+  --pastel-stone-ink: #1f242d;
+  --pastel-blush: #ffe4e6;
+  --pastel-blush-ink: #52172a;
+  --pastel-butter: #fef3c7;
+  --pastel-butter-ink: #473507;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #07090d;
+  --stage: #0f1218;
+  --surface: #171b24;
+  --subtle: #202532;
+  --ink: #f4f6f8;
+  --muted: #8e97a8;
+  --line: #262c3b;
+  --accent: #f4f6f8;
+  --accent-ink: #07090d;
+  --signal: #34d399;
+  --signal-soft: #102a22;
+  --ok: #34d399;
+  --ok-soft: #102920;
+  --warn: #fbbf24;
+  --warn-soft: #2c2112;
+  --danger: #f87171;
+  --danger-soft: #2e161c;
+
+  --pastel-mint: #122b22;
+  --pastel-mint-ink: #b8f5da;
+  --pastel-sky: #122738;
+  --pastel-sky-ink: #bae6fd;
+  --pastel-peach: #2e1d15;
+  --pastel-peach-ink: #fed7aa;
+  --pastel-stone: #1e232e;
+  --pastel-stone-ink: #d6dce6;
+  --pastel-blush: #2f1721;
+  --pastel-blush-ink: #fecdd3;
+  --pastel-butter: #2b2412;
+  --pastel-butter-ink: #fde68a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas: #07090d;
+    --stage: #0f1218;
+    --surface: #171b24;
+    --subtle: #202532;
+    --ink: #f4f6f8;
+    --muted: #8e97a8;
+    --line: #262c3b;
+    --accent: #f4f6f8;
+    --accent-ink: #07090d;
+    --signal: #34d399;
+    --signal-soft: #102a22;
+    --ok: #34d399;
+    --ok-soft: #102920;
+    --warn: #fbbf24;
+    --warn-soft: #2c2112;
+    --danger: #f87171;
+    --danger-soft: #2e161c;
+
+    --pastel-mint: #122b22;
+    --pastel-mint-ink: #b8f5da;
+    --pastel-sky: #122738;
+    --pastel-sky-ink: #bae6fd;
+    --pastel-peach: #2e1d15;
+    --pastel-peach-ink: #fed7aa;
+    --pastel-stone: #1e232e;
+    --pastel-stone-ink: #d6dce6;
+    --pastel-blush: #2f1721;
+    --pastel-blush-ink: #fecdd3;
+    --pastel-butter: #2b2412;
+    --pastel-butter-ink: #fde68a;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-stage: var(--stage);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --color-pastel-mint: var(--pastel-mint);
+  --color-pastel-mint-ink: var(--pastel-mint-ink);
+  --color-pastel-sky: var(--pastel-sky);
+  --color-pastel-sky-ink: var(--pastel-sky-ink);
+  --color-pastel-peach: var(--pastel-peach);
+  --color-pastel-peach-ink: var(--pastel-peach-ink);
+  --color-pastel-stone: var(--pastel-stone);
+  --color-pastel-stone-ink: var(--pastel-stone-ink);
+  --color-pastel-blush: var(--pastel-blush);
+  --color-pastel-blush-ink: var(--pastel-blush-ink);
+  --color-pastel-butter: var(--pastel-butter);
+  --color-pastel-butter-ink: var(--pastel-butter-ink);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-plex-mono);
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+.shadow-stage {
+  box-shadow:
+    0 20px 50px -16px rgba(17, 19, 23, 0.08),
+    0 2px 10px -2px rgba(17, 19, 23, 0.04);
+}
+
+.shadow-float {
+  box-shadow:
+    0 18px 42px -10px rgba(17, 19, 23, 0.12),
+    0 4px 12px -3px rgba(17, 19, 23, 0.05);
+}
+
+.shadow-card {
+  box-shadow:
+    0 8px 24px -6px rgba(17, 19, 23, 0.07),
+    0 1px 4px rgba(17, 19, 23, 0.03);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+@keyframes waiting {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.animate-waiting {
+  animation: waiting 1.5s ease-in-out infinite;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-rise {
+  animation: riseIn 210ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-waiting,
+  .animate-rise {
+    animation: none;
+  }
+}
+
+/* Markdown inside assistant replies */
+.prose-chat p + p,
+.prose-chat ul,
+.prose-chat ol { margin-top: 0.6em; }
+.prose-chat ul { list-style: disc; padding-left: 1.25em; }
+.prose-chat ol { list-style: decimal; padding-left: 1.25em; }
+.prose-chat li + li { margin-top: 0.22em; }
+.prose-chat strong { font-weight: 600; color: var(--ink); }
+.prose-chat code {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 0.85em;
+  background: var(--subtle);
+  padding: 0.12em 0.45em;
+  border-radius: 999px;
+}
+.prose-chat a { color: var(--signal); text-decoration: underline; text-underline-offset: 3px; }
